@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf %}
+{% block title %}First-time setup{% endblock %}
+{% block body %}
+<div class="narrow card">
+  <h1>Create your Admin login</h1>
+  <p class="muted">This screen appears only once.</p>
+  <form method="post" class="stack">{{ csrf() }}
+    {% if need_code %}<label>Setup code (in the file data/setup_code.txt)<input name="code" required></label>{% endif %}
+    <label>Your name<input name="name" required></label>
+    <label>Username<input name="username" required autocomplete="username"></label>
+    <label>Password (8+ characters, letters and numbers)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button>Create Admin</button>
+  </form>
+</div>
+{% endblock %}

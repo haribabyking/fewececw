@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf, avatar, profile_fields %}
+{% block title %}My profile{% endblock %}
+{% block body %}
+<div class="head"><div class="person">{{ avatar(u, 'big') }}<div><h1>My profile</h1><p class="muted">{{ u.username }} · {{ u.role|title }}{% if u.joined_on %} · Joined {{ u.joined_on }}{% endif %}</p></div></div></div>
+<form class="card form" method="post" enctype="multipart/form-data">{{ csrf() }}
+  {{ profile_fields(u, g.user.role=='admin') }}
+  <div class="full"><button>Save profile</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_parts.html" import tile, resume_drop, earnings_table %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="head"><div><h1>Hello, {{ g.user.name }}</h1><p class="muted">Your earnings from candidates who joined</p></div></div>
+<div class="hero"><span>Total earned</span><b>{{ m.total|rupees }}</b></div>
+<div class="tiles">{{ tile(m.paid|rupees, 'Received', 'green') }}{{ tile(m.due|rupees, 'Yet to be paid', 'amber') }}</div>
+{{ resume_drop(jobs) }}
+<div class="card"><h2>Earnings history</h2>{{ earnings_table(rows) }}</div>
+{% endblock %}

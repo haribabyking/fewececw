@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_parts.html" import badge %}
+{% block title %}Candidates{% endblock %}
+{% block body %}
+<div class="head"><h1>Candidates <span class="count">{{ total }}</span></h1>
+  <div class="inline">{% if g.user.role=='admin' %}<a class="btn ghost" href="{{ url_for('export', **keep) }}">Export to Excel (CSV)</a>{% endif %}
+  <a class="btn" href="{{ url_for('candidate_form') }}">+ Add candidate</a></div></div>
+<form class="card filters">
+  <input class="grow" name="q" value="{{ request.args.get('q','') }}" placeholder="Skill, name, phone, city, resume text…">
+  <select name="status"><option value="">Any status</option>{% for s in STATUSES %}<option {{ 'selected' if request.args.get('status')==s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="job"><option value="">Any JD</option>{% for j in jobs %}<option value="{{ j.id }}" {{ 'selected' if request.args.get('job')==j.id|string }}>{{ j.client }} – {{ j.title }}</option>{% endfor %}</select>
+  <input class="short" name="minexp" type="number" step="0.5" min="0" value="{{ request.args.get('minexp','') }}" placeholder="Min yrs">
+  <input class="short" name="maxexp" type="number" step="0.5" min="0" value="{{ request.args.get('maxexp','') }}" placeholder="Max yrs">
+  <label class="check"><input type="checkbox" name="mine" value="1" {{ 'checked' if request.args.get('mine') }}> Added by me</label>
+  <button>Search</button><a href="{{ url_for('candidates') }}">Clear</a>
+</form>
+<div class="card scroll"><table>
+  <tr><th>Name</th><th>Phone</th><th>Skills</th><th>Exp</th><th>Location</th><th>Client / JD</th><th>Status</th><th>Added by</th></tr>
+  {% for c in rows %}<tr>
+    <td><a class="person" href="{{ url_for('candidate', cid=c.id) }}"><span class="avatar">{{ c.name|initials }}</span><span>{{ c.name }}</span></a></td><td>{{ c.phone }}</td><td>{{ c.skills }}</td>
+    <td>{{ '%g'|format(c.experience) if c.experience is not none }}</td><td>{{ c.location }}</td>
+    <td>{% if c.job_title %}{{ c.client }} – {{ c.job_title }}{% endif %}</td><td>{{ badge(c.status) }}</td><td>{{ c.adder }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No matching candidates.</td></tr>{% endfor %}
+</table></div>
+{% if pages>1 %}<p>{% if page>1 %}<a href="{{ url_for('candidates', page=page-1, **keep) }}">← Previous</a>{% endif %} Page {{ page }} of {{ pages }} {% if page<pages %}<a href="{{ url_for('candidates', page=page+1, **keep) }}">Next →</a>{% endif %}</p>{% endif %}
+{% endblock %}

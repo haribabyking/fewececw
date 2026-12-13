@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_parts.html" import badge, csrf, documents %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block body %}
+<div class="head"><div class="person"><span class="avatar big">{{ c.name|initials }}</span><div><h1>{{ c.name }}</h1>{{ badge(c.status) }}</div></div>
+  <div class="inline">{% if editable %}<a class="btn" href="{{ url_for('candidate_form', cid=c.id) }}">Edit profile</a>{% endif %}
+  {% if g.user.role=='admin' %}<form method="post" action="{{ url_for('candidate_delete', cid=c.id) }}">{{ csrf() }}<button class="danger" data-confirm="Delete this profile and all its documents?">Delete</button></form>{% endif %}</div></div>
+<div class="grid">
+  <div class="card"><h2>Details</h2><dl>
+    <dt>Phone</dt><dd><a href="tel:{{ c.phone }}">{{ c.phone }}</a></dd>
+    <dt>Email</dt><dd>{{ c.email or '–' }}</dd>
+    <dt>LinkedIn</dt><dd>{% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">{{ c.linkedin.split('/in/')[-1] }}</a>{% else %}–{% endif %}</dd>
+    <dt>Skills</dt><dd>{{ c.skills or '–' }}</dd>
+    <dt>Experience</dt><dd>{{ '%g years'|format(c.experience) if c.experience is not none else '–' }}</dd>
+    <dt>Location</dt><dd>{{ c.location or '–' }}</dd>
+    <dt>Company</dt><dd>{{ c.company or '–' }}</dd>
+    <dt>Current CTC</dt><dd>{{ c.current_ctc or '–' }}</dd>
+    <dt>Expected CTC</dt><dd>{{ c.expected_ctc or '–' }}</dd>
+    <dt>Notice period</dt><dd>{{ c.notice or '–' }}</dd>
+    <dt>Client JD</dt><dd>{% if c.job_id %}<a href="{{ url_for('job', jid=c.job_id) }}">{{ c.client }} – {{ c.job_title }}</a>{% else %}–{% endif %}</dd>
+    <dt>Added by</dt><dd>{{ c.adder }} on {{ c.created }}</dd>
+  </dl></div>
+  <div class="card"><h2>Update status</h2>
+    {% if g.user.role=='admin' or c.status!='Joined' %}
+    <form method="post" action="{{ url_for('candidate_status', cid=c.id) }}" class="stack">{{ csrf() }}
+      <label>Status<select name="status">{% for s in STATUSES %}{% if s!='Joined' or g.user.role=='admin' %}<option {{ 'selected' if c.status==s }}>{{ s }}</option>{% endif %}{% endfor %}</select></label>
+      <label>Note<textarea name="note" rows="2" placeholder="e.g. Interview on Tuesday 11 am"></textarea></label>
+      <button>Save status</button></form>
+    {% else %}<p class="muted">This candidate has joined. Only the Admin can change it.</p>{% endif %}
+    <h2 class="gap">History</h2>
+    <ul class="timeline">{% for h in history %}<li>{{ badge(h.status) }} {{ h.note }}<br><small>{{ h.name }} · {{ h.created }}</small></li>{% endfor %}</ul>
+  </div>
+</div>
+<div class="card"><h2>Resume &amp; documents</h2>
+  {{ documents(docs) }}
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('candidate_upload', cid=c.id) }}" class="inline gap">{{ csrf() }}
+    <select name="label"><option>Resume</option><option>ID proof</option><option>Offer letter</option><option>Payslip</option><option>Certificate</option><option>Document</option></select>
+    <input type="file" name="file" required><button>Upload</button></form>
+</div>
+{% endblock %}

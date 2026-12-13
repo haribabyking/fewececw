@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_parts.html" import badge %}
+{% block title %}Client JDs{% endblock %}
+{% block body %}
+<div class="head"><h1>Client JDs</h1>{% if g.user.role=='admin' %}<a class="btn" href="{{ url_for('job_form') }}">+ Add JD</a>{% endif %}</div>
+<div class="cards">
+{% for j in rows %}<a class="card jd" href="{{ url_for('job', jid=j.id) }}">
+  <div class="row"><small>{{ j.client }}</small>{{ badge(j.status) }}</div>
+  <h2>{{ j.title }}</h2>
+  <p class="muted">{{ j.location or 'Location not set' }} · {{ j.experience or 'Any experience' }}</p>
+  <p>{{ j.n }} candidates · {{ j.joined }} joined · {{ j.openings }} openings</p>
+  {% if g.user.role=='admin' %}<p class="pay">Employee gets {{ j.incentive|rupees }} per joining</p>{% endif %}
+</a>{% else %}<p class="muted">No JDs yet.</p>{% endfor %}
+</div>
+{% endblock %}

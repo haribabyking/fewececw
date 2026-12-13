@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf %}
+{% block title %}{{ role|title }} sign in{% endblock %}
+{% block body_class %}login {{ role }}{% endblock %}
+{% block body %}
+<div class="split">
+  <section class="story">
+    <span class="brand"><i>T</i>TalentDesk</span>
+    <h1>{{ 'Run the whole hiring floor.' if role=='admin' else 'Every resume you add can earn.' }}</h1>
+    <p>{{ 'Clients, people, pipeline and payouts in one private place.' if role=='admin' else 'Upload, follow up, place candidates and watch your earnings grow.' }}</p>
+    <ol class="journey"><li>Resume in</li><li>Shortlisted</li><li>Interview</li><li>Joined</li></ol>
+  </section>
+  <section class="door">
+    <div class="keycard">
+      <div class="switch">
+        <a href="{{ url_for('login', role='employee') }}" class="{{ 'on' if role=='employee' }}">Employee</a>
+        <a href="{{ url_for('login', role='admin') }}" class="{{ 'on' if role=='admin' }}">Admin</a>
+      </div>
+      <h2>{{ 'Admin console' if role=='admin' else 'Employee desk' }}</h2>
+      <p class="muted">Sign in to continue</p>
+      <form method="post">{{ csrf() }}<input type="hidden" name="role" value="{{ role }}">
+        <label>Username<input name="username" required autocomplete="username" autofocus></label>
+        <label>Password<span class="peek"><input name="password" type="password" required autocomplete="current-password"><button type="button" data-peek>Show</button></span></label>
+        <button class="wide">Sign in as {{ role|title }}</button>
+      </form>
+      <p class="muted tiny">Private system. Sign-ins are recorded.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

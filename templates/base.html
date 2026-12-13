@@ -1,0 +1,36 @@
+{% from "_parts.html" import avatar, csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}TalentDesk{% endblock %} · TalentDesk</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
+<script src="{{ url_for('static', filename='app.js', v=2) }}" defer></script>
+</head>
+<body class="{% block body_class %}{{ 'app' if g.user else 'guest' }}{% endblock %}">
+{% if g.user %}
+<aside>
+  <a class="brand" href="{{ url_for('dashboard') }}"><i>T</i>TalentDesk</a>
+  <nav>
+    {% macro link(endpoint, label, also=()) %}<a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint==endpoint or request.endpoint in also }}">{{ label }}</a>{% endmacro %}
+    {{ link('dashboard', 'Dashboard') }}
+    {{ link('candidates', 'Candidates', ('candidate','candidate_form','candidate_autofill')) }}
+    {{ link('jobs', 'Client JDs', ('job','job_form','job_autofill')) }}
+    {{ link('earnings', 'Wages & payouts' if g.user.role=='admin' else 'My earnings') }}
+    {% if g.user.role=='admin' %}{{ link('users', 'Team', ('user_page',)) }}{{ link('activity', 'Security log') }}{% endif %}
+    {{ link('profile', 'My profile') }}
+    {{ link('password', 'Password') }}
+  </nav>
+  <div class="who">
+    <a href="{{ url_for('profile') }}">{{ avatar(g.user) }}<span><b>{{ g.user.name }}</b><small>{{ g.user.role|title }}</small></span></a>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button>Sign out</button></form>
+  </div>
+</aside>
+{% endif %}
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Security log{% endblock %}
+{% block body %}
+<div class="head"><div><h1>Security log</h1><p class="muted">Sign-ins, failed attempts, uploads, downloads and changes (latest 300).</p></div></div>
+<div class="card scroll"><table><tr><th>When</th><th>Who</th><th>What</th><th>Network address</th></tr>
+{% for a in rows %}<tr><td>{{ a.created }}</td><td>{{ a.who }}</td><td>{{ a.action }}</td><td>{{ a.ip }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro badge(s) %}<span class="badge {{ s|slug }}">{{ s }}</span>{% endmacro %}
+{% macro avatar(u, size='') %}{% if u.photo %}<img class="avatar {{ size }}" src="{{ url_for('photo', uid=u.id) }}" alt="">{% else %}<span class="avatar {{ size }}">{{ u.name|initials }}</span>{% endif %}{% endmacro %}
+{% macro tile(value, label, tone='', hint='') %}<div class="tile {{ tone }}"><span>{{ label }}</span><b>{{ value }}</b>{% if hint %}<small>{{ hint }}</small>{% endif %}</div>{% endmacro %}
+
+{% macro resume_drop(jobs, selected=None) %}
+<form class="drop" method="post" enctype="multipart/form-data" action="{{ url_for('candidate_autofill') }}">{{ csrf() }}
+  <div><h2>Upload a resume, we fill the form</h2><p>PDF, Word (.docx) or text, up to 10 MB. You check the details before saving.</p></div>
+  <input type="file" name="resume" accept=".pdf,.docx,.txt,.doc,.rtf" required aria-label="Resume file">
+  <select name="job_id" aria-label="Client JD"><option value="">No JD (save for future)</option>{% for j in jobs %}<option value="{{ j.id }}" {{ 'selected' if selected==j.id }}>{{ j.client }} – {{ j.title }}</option>{% endfor %}</select>
+  <button>Auto-fill profile</button>
+</form>
+{% endmacro %}
+
+{% macro profile_fields(u, admin) %}
+<label>Full name<input name="name" required value="{{ u.name or '' }}"></label>
+<label>Designation<input name="designation" value="{{ u.designation or '' }}" {{ 'readonly' if not admin }}></label>
+<label>Phone<input name="phone" type="tel" value="{{ u.phone or '' }}"></label>
+<label>Email<input name="email" type="email" value="{{ u.email or '' }}"></label>
+<label>City<input name="city" value="{{ u.city or '' }}"></label>
+{% if admin %}<label>Date of joining<input name="joined_on" type="date" value="{{ u.joined_on or '' }}"></label>{% endif %}
+<label>Emergency contact<input name="emergency_contact" value="{{ u.emergency_contact or '' }}"></label>
+<label>Profile photo (JPG/PNG, 2 MB)<input type="file" name="photo" accept=".jpg,.jpeg,.png"></label>
+<label class="full">Address<textarea name="address" rows="2">{{ u.address or '' }}</textarea></label>
+<label class="full">About<textarea name="about" rows="3">{{ u.about or '' }}</textarea></label>
+{% endmacro %}
+
+{% macro documents(docs) %}
+{% for d in docs %}
+<div class="doc">
+  <div><a href="{{ url_for('document', did=d.id) }}" target="_blank"><b>{{ d.label }}</b></a><br>
+  <small>{{ d.filename }} · {{ d.created }} · <a href="{{ url_for('document', did=d.id, download=1) }}">Download</a></small></div>
+  {% if g.user.role=='admin' %}
+  <form method="post" action="{{ url_for('document_edit', did=d.id) }}" class="inline">{{ csrf() }}
+    <input name="label" value="{{ d.label }}" maxlength="80" aria-label="Document name">
+    <button class="ghost" name="action" value="rename">Rename</button>
+    <button class="danger" name="action" value="delete" data-confirm="Delete this document?">Delete</button>
+  </form>
+  {% endif %}
+</div>
+{% else %}<p class="muted">No documents yet.</p>{% endfor %}
+{% endmacro %}
+
+{% macro earnings_table(rows, admin=False) %}
+<div class="scroll"><table>
+<tr>{% if admin %}<th>Employee</th>{% endif %}<th>For</th><th>Date</th><th class="num">Amount</th><th>Payment</th>{% if admin %}<th>Manage</th>{% endif %}</tr>
+{% for e in rows %}<tr>
+  {% if admin %}<td><a href="{{ url_for('user_page', uid=e.user_id) }}">{{ e.name }}</a></td>{% endif %}
+  <td>{{ e.description }}</td><td>{{ e.created[:10] }}</td><td class="num"><b>{{ e.amount|rupees }}</b></td>
+  <td><span class="badge {{ 'joined' if e.status=='Paid' else 'on-hold' }}">{{ 'Paid ' + e.paid_on[:10] if e.status=='Paid' else 'To be paid' }}</span></td>
+  {% if admin %}<td><form class="inline" method="post" action="{{ url_for('earning_update', eid=e.id) }}">{{ csrf() }}
+    <input class="short" name="amount" inputmode="numeric" value="{{ e.amount }}" aria-label="Amount">
+    <button class="ghost" name="action" value="amount">Change</button>
+    <button name="action" value="{{ 'unpaid' if e.status=='Paid' else 'paid' }}">{{ 'Undo paid' if e.status=='Paid' else 'Mark paid' }}</button>
+    <button class="danger" name="action" value="delete" data-confirm="Delete this amount?">Delete</button></form></td>{% endif %}
+</tr>{% else %}<tr><td colspan="6" class="muted">No earnings yet.</td></tr>{% endfor %}
+</table></div>
+{% endmacro %}

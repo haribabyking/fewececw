@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf, resume_drop %}
+{% block title %}{{ 'Edit' if c else 'Add' }} candidate{% endblock %}
+{% block body %}
+<h1>{{ 'Edit' if c else 'Add' }} candidate</h1>
+{% if not c and not staged %}{{ resume_drop(jobs, v.get('job_id')) }}<p class="muted">Or type the details yourself:</p>{% endif %}
+{% if dup %}<p class="flash error">This phone number is already saved: <a href="{{ url_for('candidate', cid=dup.id) }}">{{ dup.name }}</a></p>{% endif %}
+<form class="card form" method="post" action="{{ url_for('candidate_form', cid=c.id) if c else url_for('candidate_form') }}" enctype="multipart/form-data">{{ csrf() }}
+  {% if staged %}<input type="hidden" name="staged" value="{{ staged }}"><p class="full attached">Resume attached: <b>{{ staged_name }}</b></p>{% endif %}
+  {% macro inp(name,label,extra='') %}<label>{{ label }}<input name="{{ name }}" value="{{ v[name] if v.get(name) is not none }}" {{ extra|safe }}></label>{% endmacro %}
+  {{ inp('name','Full name *','required') }}
+  {{ inp('phone','Phone number *','required type="tel"') }}
+  {{ inp('email','Email','type="email"') }}
+  {{ inp('linkedin','LinkedIn ID or profile link') }}
+  {{ inp('skills','Skills (comma separated)') }}
+  {{ inp('experience','Experience (years)','type="number" step="0.1" min="0" max="60"') }}
+  {{ inp('location','Current location') }}
+  {{ inp('company','Current company') }}
+  {{ inp('current_ctc','Current CTC') }}
+  {{ inp('expected_ctc','Expected CTC') }}
+  {{ inp('notice','Notice period') }}
+  <label>Client JD<select name="job_id"><option value="">None (save for future)</option>{% for j in jobs %}<option value="{{ j.id }}" {{ 'selected' if v.get('job_id')|string==j.id|string }}>{{ j.client }} – {{ j.title }}</option>{% endfor %}</select></label>
+  <label>Profile status<select name="status">{% for s in STATUSES %}{% if s!='Joined' or g.user.role=='admin' %}<option {{ 'selected' if v.get('status')==s }}>{{ s }}</option>{% endif %}{% endfor %}</select></label>
+  {% if not staged %}<label>{{ 'Upload new resume' if c else 'Resume' }} (max 10 MB)<input type="file" name="resume"></label>{% endif %}
+  <div class="full"><button>Save profile</button> <a href="{{ url_for('candidate', cid=c.id) if c else url_for('candidates') }}">Cancel</a></div>
+</form>
+{% endblock %}

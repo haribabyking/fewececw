@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf, tile, earnings_table %}
+{% block title %}Earnings{% endblock %}
+{% block body %}
+{% set admin = g.user.role=='admin' %}
+<div class="head"><div><h1>{{ 'Wages & payouts' if admin else 'My earnings' }}</h1>
+  {% if admin %}<p class="muted">Set the amount per joining on each JD. It is added here when you mark a candidate as Joined.</p>{% endif %}</div></div>
+<div class="tiles">{{ tile(m.total|rupees, 'Total earned', 'violet') }}{{ tile(m.paid|rupees, 'Paid', 'green') }}{{ tile(m.due|rupees, 'To be paid', 'amber') }}</div>
+{% if admin %}<form class="card filters" method="post">{{ csrf() }}
+  <b>Add an amount manually</b>
+  <select name="user_id" required aria-label="Employee"><option value="">Employee</option>{% for p in people %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+  <input name="amount" inputmode="numeric" placeholder="Amount ₹" required>
+  <input class="grow" name="description" placeholder="Reason, e.g. December bonus" required>
+  <button>Add</button></form>{% endif %}
+<div class="card">{{ earnings_table(rows, admin) }}</div>
+{% endblock %}

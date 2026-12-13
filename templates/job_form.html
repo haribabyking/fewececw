@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf %}
+{% block title %}{{ 'Edit' if j else 'Add' }} JD{% endblock %}
+{% block body %}
+<h1>{{ 'Edit' if j else 'Add' }} client JD</h1>
+{% if not j and not staged %}<form class="drop" method="post" enctype="multipart/form-data" action="{{ url_for('job_autofill') }}">{{ csrf() }}
+  <div><h2>Upload the client's JD, we fill the form</h2><p>PDF, Word (.docx) or text.</p></div>
+  <input type="file" name="file" required aria-label="JD file"><button>Auto-fill JD</button></form>{% endif %}
+<form class="card form" method="post" action="{{ url_for('job_form', jid=j.id) if j else url_for('job_form') }}" enctype="multipart/form-data">{{ csrf() }}
+  {% if staged %}<input type="hidden" name="staged" value="{{ staged }}"><p class="full attached">JD file attached: <b>{{ staged_name }}</b></p>{% endif %}
+  <label>Client name *<input name="client" required value="{{ v.get('client','') }}"></label>
+  <label>Job title *<input name="title" required value="{{ v.get('title','') }}"></label>
+  <label>Location<input name="location" value="{{ v.get('location') or '' }}"></label>
+  <label>Experience needed<input name="experience" value="{{ v.get('experience') or '' }}" placeholder="3-5 years"></label>
+  <label>Salary budget (CTC)<input name="budget" value="{{ v.get('budget') or '' }}"></label>
+  <label>Key skills<input name="skills" value="{{ v.get('skills') or '' }}"></label>
+  <label>Openings<input name="openings" type="number" min="1" value="{{ v.get('openings',1) }}"></label>
+  <label>Status<select name="status">{% for s in ['Open','On Hold','Closed'] %}<option {{ 'selected' if v.get('status')==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label class="highlight">Employee amount per joining (₹)<input name="incentive" inputmode="numeric" value="{{ v.get('incentive') or '' }}" placeholder="e.g. 5000"></label>
+  {% if not staged %}<label>Attach JD file (optional)<input type="file" name="file"></label>{% endif %}
+  <label class="full">Job description<textarea name="description" rows="10">{{ v.get('description') or '' }}</textarea></label>
+  <div class="full"><button>Save JD</button> <a href="{{ url_for('jobs') }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf, avatar, profile_fields, earnings_table, tile, badge %}
+{% block title %}{{ u.name }}{% endblock %}
+{% block body %}
+<div class="head"><div class="person">{{ avatar(u, 'big') }}<div><h1>{{ u.name }}</h1><p class="muted">{{ u.username }} · {{ u.role|title }} · {{ 'Active' if u.active else 'Disabled' }}</p></div></div></div>
+<div class="tiles">{{ tile(m.total|rupees, 'Total earned', 'violet') }}{{ tile(m.paid|rupees, 'Paid', 'green') }}{{ tile(m.due|rupees, 'To be paid', 'amber') }}</div>
+<form class="card form" method="post" enctype="multipart/form-data">{{ csrf() }}
+  <h2 class="full">Profile details</h2>
+  {{ profile_fields(u, True) }}
+  <label>Access<select name="role" {{ 'disabled' if u.id==g.user.id }}><option value="employee" {{ 'selected' if u.role=='employee' }}>Employee</option><option value="admin" {{ 'selected' if u.role=='admin' }}>Admin</option></select></label>
+  <div class="full"><button name="action" value="save">Save profile</button></div>
+</form>
+<div class="card"><h2>Login security</h2><form class="inline" method="post">{{ csrf() }}
+  <input type="password" name="password" placeholder="New temporary password" autocomplete="new-password"><button class="ghost" name="action" value="reset">Reset password</button>
+  {% if u.id!=g.user.id %}<button class="danger" name="action" value="toggle">{{ 'Disable login' if u.active else 'Enable login' }}</button>{% endif %}</form></div>
+<div class="card"><h2>Earnings</h2>{{ earnings_table(rows) }}<p><a href="{{ url_for('earnings') }}">Change or mark paid in Wages &amp; payouts</a></p></div>
+<div class="card"><h2>Recent candidates added</h2>{% for c in added %}<div class="row"><a href="{{ url_for('candidate', cid=c.id) }}">{{ c.name }}</a>{{ badge(c.status) }}</div>{% else %}<p class="muted">None yet.</p>{% endfor %}</div>
+{% endblock %}

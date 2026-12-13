@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_parts.html" import badge, csrf, tile, avatar %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="head"><div><h1>Admin dashboard</h1><p class="muted">Welcome back, {{ g.user.name }}</p></div>
+  <div class="inline"><a class="btn ghost" href="{{ url_for('job_form') }}">+ New JD</a><a class="btn ghost" href="{{ url_for('users') }}">+ Team member</a><a class="btn" href="{{ url_for('candidate_form') }}">+ Candidate</a></div></div>
+<div class="tiles">
+  {{ tile(total, 'Candidates', 'violet') }}
+  {{ tile(open_jobs.n, 'Open JDs', 'blue', '%d openings'|format(open_jobs.o)) }}
+  {{ tile(counts.get('Joined',0), 'Joined', 'green') }}
+  {{ tile(m.due|rupees, 'Payouts to be paid', 'amber') }}
+  {{ tile(m.paid|rupees, 'Paid to team', 'slate') }}
+</div>
+<div class="grid wide-left">
+  <div class="card"><h2>Hiring pipeline</h2>
+    {% for p in pipeline %}<a class="bar-row" href="{{ url_for('candidates', status=p.s) }}"><span>{{ p.s }}</span>
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="fill {{ p.s|slug }}" width="{{ p.w }}" height="10"/></svg><b>{{ p.n }}</b></a>{% endfor %}
+  </div>
+  <div class="card"><h2>Profiles added, last 6 months</h2>
+    <div class="columns">{% for x in months %}<div><b>{{ x.n }}</b><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="fill" x="0" y="{{ 100-x.h }}" width="10" height="{{ x.h }}"/></svg><small>{{ x.label }}</small></div>{% endfor %}</div>
+  </div>
+</div>
+<div class="card"><h2>Team performance</h2><div class="scroll"><table>
+  <tr><th>Employee</th><th class="num">Profiles added</th><th class="num">Joined</th><th class="num">Earned</th></tr>
+  {% for t in team %}<tr><td><a class="person" href="{{ url_for('user_page', uid=t.id) }}">{{ avatar(t) }}<span>{{ t.name }}<small>{{ t.designation or '' }}</small></span></a></td><td class="num">{{ t.added }}</td><td class="num">{{ t.joined }}</td><td class="num">{{ t.earned|rupees }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Add your first employee on the Team page.</td></tr>{% endfor %}
+</table></div></div>
+<div class="grid">
+  <div class="card"><h2>Recently updated candidates</h2>
+    {% for c in recent %}<div class="row"><a href="{{ url_for('candidate', cid=c.id) }}">{{ c.name }}</a>{{ badge(c.status) }}</div>{% else %}<p class="muted">No candidates yet.</p>{% endfor %}</div>
+  <div class="card"><h2>Latest activity</h2>
+    {% for a in activity %}<div class="row"><span><b>{{ a.who }}</b> {{ a.action }}</span><small>{{ a.created[5:] }}</small></div>{% endfor %}
+    <form method="post" action="{{ url_for('backup') }}" class="gap">{{ csrf() }}<button class="ghost">Download full backup</button></form></div>
+</div>
+{% endblock %}

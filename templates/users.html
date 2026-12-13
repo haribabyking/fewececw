@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_parts.html" import csrf, avatar, profile_fields %}
+{% block title %}Team{% endblock %}
+{% block body %}
+<div class="head"><h1>Team <span class="count">{{ rows|length }}</span></h1></div>
+<div class="cards">{% for u in rows %}<a class="card member" href="{{ url_for('user_page', uid=u.id) }}">
+  {{ avatar(u, 'big') }}<h2>{{ u.name }}</h2><p class="muted">{{ u.designation or u.role|title }}</p>
+  <p>{{ u.added }} profiles · {{ u.earned|rupees }}</p>
+  <span class="badge {{ 'joined' if u.active else 'rejected' }}">{{ u.role|title if u.active else 'Disabled' }}</span>
+</a>{% endfor %}</div>
+<details class="card"><summary>+ Add team member</summary>
+<form class="form gap" method="post" enctype="multipart/form-data">{{ csrf() }}
+  <label>Username (for sign in)<input name="username" required autocomplete="off"></label>
+  <label>Temporary password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label>Access<select name="role"><option value="employee">Employee</option><option value="admin">Admin</option></select></label>
+  {{ profile_fields({}, True) }}
+  <div class="full"><button>Create login</button></div>
+</form></details>
+{% endblock %}
